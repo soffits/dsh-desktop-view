@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import { CLOSE, MAX_BUFFERED_BYTES, mediaTicketOf, pipeMedia, videoKeyframe } from '../src/media.js'
 
-/** A browser-side WebSocket double. */
 class FakeBrowser extends EventEmitter {
   OPEN = 1
   CONNECTING = 0
@@ -19,7 +18,6 @@ class FakeBrowser extends EventEmitter {
   }
 }
 
-/** The daemon's media socket double, already open. */
 class FakeUpstream extends EventEmitter {
   readyState = 1
   sent = []
@@ -28,7 +26,6 @@ class FakeUpstream extends EventEmitter {
   terminate() { this.terminated = true; this.readyState = 3 }
 }
 
-/** A video packet: two big-endian lengths, a JSON header, the payload. */
 function videoPacket({ keyframe = false, sequence = 1 } = {}) {
   const header = Buffer.from(JSON.stringify({ direction: 'video', message: { session_id: 'media-1', sequence, codec: 'h264', keyframe } }))
   const payload = Buffer.from([0, 0, 0, 1, 0x65])

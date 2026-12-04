@@ -1,8 +1,3 @@
-/**
- * The browser-side view (viewer/session.js) with a fake WebSocket and a fake
- * frame: hiding the sidebar tab pauses the frame but must keep the view and
- * its control (OWNER-3); only destroying the view closes it on purpose.
- */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
@@ -19,7 +14,6 @@ class FakeWebSocket {
   }
   send(text) { this.sent.push(JSON.parse(text)) }
   close(code) { this.closed = code; this.readyState = 3 }
-  /** Deliver one server message. */
   receive(message) { this.onmessage?.({ data: JSON.stringify(message) }) }
 }
 

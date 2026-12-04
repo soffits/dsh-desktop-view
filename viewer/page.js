@@ -1,17 +1,3 @@
-/**
- * The full-screen page: the same status bar as the sidebar tab (status,
- * Take control / Give back) over the relayed desktop viewer. It fits any
- * screen and can be linked directly. `?control=1` opens it straight in
- * control mode (the agent sends the owner such a link when it needs a
- * hand); `?session=<id>` names the DSH session to tell when control changes;
- * `?help=1` says the agent sent the link because it is waiting for the owner,
- * so giving control back wakes it. `control` is dropped from the address
- * after loading (a reload does not take control again); `help` stays.
- *
- * Text is in English or Chinese, following the browser's language. The
- * sidebar tab in the DSH Web UI has its own dictionary in client.js,
- * registered with DSH's locale service.
- */
 import { createDesktopSession } from './session.js'
 
 const TEXT = {
@@ -57,7 +43,6 @@ const retry = document.getElementById('retry')
 const stage = document.getElementById('stage')
 const message = document.getElementById('message')
 
-// Drop the one-off parameters so a reload does not take control again.
 if (params.has('control') || params.has('bounced')) {
   const clean = new URLSearchParams(params)
   clean.delete('control')
@@ -65,7 +50,6 @@ if (params.has('control') || params.has('bounced')) {
   history.replaceState(null, '', `${location.pathname}${clean.size > 0 ? `?${clean}` : ''}`)
 }
 
-/** How long a note about control ending stays on screen. */
 const NOTE_MS = 6000
 let current = 'watch'
 let shownEnded = null
@@ -113,5 +97,4 @@ const session = createDesktopSession({
 toggle.addEventListener('click', () => session.setMode(current === 'control' ? 'watch' : 'control'))
 retry.addEventListener('click', () => session.retry())
 addEventListener('pagehide', () => session.destroy())
-// A page restored from the back-forward cache has a closed session.
 addEventListener('pageshow', (event) => { if (event.persisted) location.reload() })

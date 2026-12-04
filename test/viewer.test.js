@@ -46,7 +46,6 @@ test('the viewer page loads the shim first and may be framed by its own origin o
   )
 })
 
-/** A fake cua-spacesd: records requests and answers gRPC-Web calls. */
 async function daemon(answer) {
   const seen = []
   const server = http.createServer(async (req, res) => {
@@ -59,7 +58,6 @@ async function daemon(answer) {
   return { seen, endpoint: `http://127.0.0.1:${server.address().port}`, close: () => new Promise(resolve => server.close(resolve)) }
 }
 
-/** Run the proxy against one request and collect the response. */
 async function call(proxy, { method = 'POST', rest, headers = {}, body = Buffer.alloc(0) }) {
   const server = http.createServer((req, res) => proxy(req, res, rest))
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))

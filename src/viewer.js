@@ -1,31 +1,11 @@
-/**
- * HTTP side of the relayed Cua viewer, under one fixed base (`/desktop-view/d/`):
- *
- *   GET  d/viewer/[asset]             the daemon's viewer page and assets
- *   POST d/cua.env.v1.<Service>/<Rpc>  gRPC-Web calls the viewer makes
- *
- * The page is the daemon's own (`/viewer/` on cua-spacesd), passed through
- * with two changes: a same-origin script runs first so the viewer's fetches
- * carry cookies (it sends them with `credentials: "omit"`, which DSH's
- * login and the OIDC proxy in front of it would refuse), and the page may be
- * framed by its own origin, for the sidebar tab.
- *
- * A gRPC-Web call carries a relay ticket where the viewer would send a
- * viewer ticket. The relay looks it up, checks the method against its mode's
- * allow-list, swaps in the daemon's viewer ticket for that mode, and streams
- * the call through. OpenMedia answers are read on the way back, so the
- * media socket can later be tied to the relay ticket that opened it.
- */
 import http from 'node:http'
 import https from 'node:https'
 import { Buffer } from 'node:buffer'
 import { decodeMessage, parseGrpcWebResponse } from './proto.js'
 import { UNAUTHENTICATED, decodeOpenMedia } from './spacesd.js'
 
-/** The viewer's base path under the plugin prefix. */
 export const VIEWER_BASE = 'd/'
 
-/** Script the relay serves, which the viewer page loads first. */
 export const SHIM_PATH = 'shim.js'
 
 const WATCH_METHODS = Object.freeze([
@@ -40,7 +20,6 @@ const WATCH_METHODS = Object.freeze([
   'PresenceService/Leave',
 ])
 
-/** gRPC methods per mode: exactly what the viewer calls, nothing else. */
 export const METHODS = Object.freeze({
   watch: WATCH_METHODS,
   control: Object.freeze([
@@ -63,11 +42,6 @@ export const METHODS = Object.freeze({
   ]),
 })
 
-/**
- * Calls that mean the person in control did something, which keeps control
- * from going idle. Polling the viewer does on its own (clipboard sync,
- * folder watching) does not count.
- */
 export const ACTIVITY_METHODS = Object.freeze([
   'ComputerService/SetClipboard',
   'FilesystemService/MakeDir',
@@ -79,19 +53,12 @@ export const ACTIVITY_METHODS = Object.freeze([
   'FilesystemService/CommitUpload',
 ])
 
-/** Request headers passed to the daemon on a gRPC-Web call. */
 const FORWARD_REQUEST = Object.freeze(['content-type', 'x-grpc-web', 'x-user-agent', 'grpc-timeout', 'accept', 'content-length'])
-/** Response headers passed back to the viewer. */
 const FORWARD_RESPONSE = Object.freeze(['content-type', 'grpc-status', 'grpc-message', 'grpc-status-details-bin', 'cache-control', 'content-length', 'etag', 'last-modified'])
 
 const ASSET_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/
 const RPC_PATH = /^cua\.env\.v1\.([A-Za-z]+)\/([A-Za-z]+)$/
 
-/**
- * Where a path under the viewer base goes.
- * @param {string} rest - The path after `/desktop-view/d/`.
- * @returns {{ kind: 'asset', name: string } | { kind: 'rpc', method: string } | undefined}
- */
 export function classifyViewerPath(rest) {
   if (rest === 'viewer/' || rest === 'viewer') return { kind: 'asset', name: '' }
   if (rest.startsWith('viewer/')) {
@@ -102,20 +69,12 @@ export function classifyViewerPath(rest) {
   return rpc === null ? undefined : { kind: 'rpc', method: `${rpc[1]}/${rpc[2]}` }
 }
 
-/** The relay ticket a viewer request carries. */
 export function bearerOf(headers) {
   const value = headers['x-cua-env-authorization'] ?? headers.authorization
   const match = typeof value === 'string' ? /^Bearer\s+(\S+)$/i.exec(value) : null
   return match?.[1]
 }
 
-/**
- * Make the daemon's viewer page fit the relay: load the shim before
- * anything else and allow same-origin framing.
- * @param {string} html
- * @param {string} shimUrl - Relative URL of the shim from the page.
- * @returns {string | undefined} undefined when the page has no `<head>` to put it in
- */
 export function adaptViewerPage(html, shimUrl) {
   const head = /<head[^>]*>/i.exec(html)
   if (head === null) return undefined
@@ -123,20 +82,11 @@ export function adaptViewerPage(html, shimUrl) {
   return `${html.slice(0, at)}\n    <script src="${shimUrl}"></script>${html.slice(at)}`
 }
 
-/** The daemon page's CSP with framing allowed for this origin only. */
 export function adaptCsp(value) {
   if (typeof value !== 'string') return value
   return value.replace(/frame-ancestors\s+[^;]*/i, "frame-ancestors 'self'")
 }
 
-/**
- * @param {object} options
- * @param {string} options.endpoint - cua-spacesd base URL.
- * @param {ReturnType<typeof import('./tickets.js').createTicketBook>} options.tickets
- * @param {(holderId: string) => void} options.touch - Records activity of a control holder.
- * @param {{ warn: Function, debug: Function }} options.logger
- * @param {typeof http.request} [options.request] - Test seam.
- */
 export function createViewerProxy({ endpoint, tickets, touch, logger, request }) {
   const upstreamBase = new URL(endpoint.replace(/\/*$/, '/'))
   const send = request ?? (upstreamBase.protocol === 'https:' ? https.request : http.request)
@@ -146,7 +96,6 @@ export function createViewerProxy({ endpoint, tickets, touch, logger, request })
     res.writeHead(status, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }).end(`${text}\n`)
   }
 
-  /** Copy the allowed headers of a daemon response. */
   const responseHeaders = (upstream, pick = FORWARD_RESPONSE) => {
     const headers = {}
     for (const name of pick) if (upstream.headers[name] !== undefined) headers[name] = upstream.headers[name]
@@ -210,7 +159,6 @@ export function createViewerProxy({ endpoint, tickets, touch, logger, request })
     res.end(body)
   }
 
-  /** One request to the daemon; resolves with its response. */
   function forward({ method, path, headers, body }) {
     return new Promise((resolve, reject) => {
       const outgoing = send(new URL(path.replace(/^\//, ''), upstreamBase), { method, headers }, resolve)
@@ -220,12 +168,6 @@ export function createViewerProxy({ endpoint, tickets, touch, logger, request })
     })
   }
 
-  /**
-   * Handle a request under the viewer base.
-   * @param {import('node:http').IncomingMessage} req
-   * @param {import('node:http').ServerResponse} res
-   * @param {string} rest - Path after the viewer base.
-   */
   return async (req, res, rest) => {
     const target = classifyViewerPath(rest)
     try {

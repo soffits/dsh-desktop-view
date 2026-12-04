@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { RELEASE_REASONS, createControl, fileWriter } from '../src/control.js'
 
-/** A control store with a manual clock and timers. */
 function harness({ idleMs = 120_000 } = {}) {
   let now = Date.UTC(2026, 10, 8, 12, 0, 0)
   const timers = []

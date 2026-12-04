@@ -1,18 +1,3 @@
-/**
- * DeepSeek Harness Host plugin: relay the live desktop of this machine from
- * cua-spacesd (Cua's in-guest daemon) through DSH's own web server and
- * login, with the daemon's own web viewer (video, audio, clipboard, files,
- * displays, presence).
- *
- * The approved flow stays the plugin's own: a view starts watching, "Take
- * control" and "Give back" go over its status socket, and the relay enforces
- * the difference. The daemon's env token and its viewer tickets stay on the
- * server; the browser only holds relay tickets that work through this relay
- * and only while their view (and, for control, its control) lasts.
- *
- * The Web UI half (client.js) adds a session-header button and a right
- * sidebar tab; the full-screen page in viewer/ serves phones and direct links.
- */
 import WebSocket, { WebSocketServer } from 'ws'
 import { Config } from './src/config.js'
 import { createControl, fileWriter } from './src/control.js'
@@ -30,13 +15,8 @@ export const name = 'dsh-desktop-view'
 export const inject = ['webServer', 'connection']
 export { Config }
 
-/** Largest message the viewer's media socket may send up (microphone audio, input). */
 const MAX_MEDIA_MESSAGE_BYTES = 1024 * 1024
 
-/**
- * @param {import('@deepseek-ai/cordis').Context} ctx
- * @param {import('@deepseek-ai/schemastery').default.infer<typeof Config>} config
- */
 export function apply(ctx, config) {
   const logger = ctx.logger('desktop-view')
   const spacesd = createSpacesd({ endpoint: config.endpoint, tokenFile: config.tokenFile })
@@ -66,8 +46,6 @@ export function apply(ctx, config) {
     })
     control.flush()
 
-    // A revoked relay ticket (control given back, view closed) closes the
-    // media sockets it opened, so the input path ends with the control.
     const stopRevoke = tickets.onRevoke((token) => {
       for (const [piped, owner] of media) if (owner === token) piped.close(CLOSE.CONTROL_ENDED, 'control ended')
     })

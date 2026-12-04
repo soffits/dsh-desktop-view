@@ -1,12 +1,3 @@
-/**
- * The checks that need the real daemon, through the plugin's real routes on
- * a local HTTP server: a watch view gets frames and cannot send input or
- * reach the clipboard; Take control opens an input-capable stream whose
- * input is delivered; Give back closes it and its ticket stops working. It
- * runs only on a machine with cua-spacesd and its token file (CI has
- * neither), keeps low-rate streams open for a few seconds, and sends one
- * Shift press and release as input.
- */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'

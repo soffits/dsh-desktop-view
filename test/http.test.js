@@ -2,11 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { MEDIA_PATH, PREFIX, SECURITY_HEADERS, STATUS_PATH, admitOwner, createPageHandler, isCrossSiteNavigation, refuseUpgrade, statusQuery } from '../src/http.js'
 
-/** A DSH connection double: admit() answers with the configured admission. */
 const connection = admission => ({ admit: () => admission })
 const owner = connection({ peer: { principal: { kind: 'owner' } } })
 
-/** Run the page handler and collect the response it wrote. */
 function respond(handler, { url = '/desktop-view/', method = 'GET', headers = {} } = {}) {
   return new Promise((resolve) => {
     const res = {

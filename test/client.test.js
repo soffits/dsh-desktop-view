@@ -1,10 +1,3 @@
-/**
- * Loads client.js the way DSH's module loader does, with a stub React, so
- * the browser half's registrations and its dictionaries are checked without
- * a page. Nothing here renders; a missing locale key or a registration with
- * the wrong slot name would break the tab in the Web UI, so those are the
- * assertions.
- */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
@@ -12,7 +5,6 @@ import { fileURLToPath } from 'node:url'
 
 const source = await readFile(fileURLToPath(new URL('../client.js', import.meta.url)), 'utf8')
 
-/** A React stand-in: createElement records nothing; hooks are inert. */
 const React = {
   createElement: () => null,
   Fragment: 'fragment',
@@ -23,7 +15,6 @@ const React = {
   useCallback: value => value,
 }
 
-/** Run client.js against a Host-shaped Client context and return what it registered. */
 function load() {
   const registrations = []
   const dictionaries = new Map()

@@ -1,11 +1,3 @@
-/**
- * Regression for views that froze, then disconnected and
- * reconnected: on the public path a proxy (Cloudflare's tunnel) closes a
- * WebSocket after about 100 s without traffic. The status socket is silent
- * between control changes and the media socket is silent while the desktop
- * does not change, so both were cut, and a cut status socket ended the view.
- * These tests put an idle-cutting proxy in front of a real WebSocket server.
- */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
@@ -13,7 +5,6 @@ import net from 'node:net'
 import WebSocket, { WebSocketServer } from 'ws'
 import { keepAlive } from '../src/keepalive.js'
 
-/** A TCP proxy that closes any connection idle (no bytes either way) for `idleMs`. */
 async function idleCuttingProxy(targetPort, idleMs) {
   const server = net.createServer((client) => {
     const upstream = net.connect(targetPort, '127.0.0.1')
@@ -41,7 +32,6 @@ async function wsServer(onConnection) {
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 
-/** Open a client through the proxy and report whether it is still open after `ms`. */
 async function survives(proxyPort, ms) {
   const client = new WebSocket(`ws://127.0.0.1:${proxyPort}/`)
   let closed = false
@@ -76,7 +66,6 @@ test('with keepalive, the same quiet socket stays open through the idle proxy', 
   }
 })
 
-/** A socket double for the timer logic. */
 class FakeSocket extends EventEmitter {
   OPEN = 1
   readyState = 1

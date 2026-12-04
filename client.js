@@ -1,16 +1,3 @@
-/*
- * Browser half of dsh-desktop-view: a "Desktop" tab in the right sidebar
- * (also offered in the sidebar's guide) and a button in the session header
- * that opens and closes it.
- *
- * Plain JavaScript in DSH's Client module format (no build step). React
- * comes from the page's module table. The tab shows the status bar (status,
- * Take control / Give back) over a frame with the relayed Cua viewer; the
- * status socket and the frame are driven by desktop-view/session.js, which
- * the Host half serves and the full-screen page uses too. It is loaded when
- * a tab first becomes visible. Styles use only the host theme tokens
- * (--dsw-*), except the viewer's own dark stage.
- */
 window.__ModuleLoader__.load({
   id: '@soffits/dsh-desktop-view',
   factory(require) {
@@ -22,7 +9,6 @@ window.__ModuleLoader__.load({
     const TAB_ID = 'dsh-desktop-view'
     const KIND = 'desktop-view'
     const STYLE_ID = 'dsh-desktop-view'
-    // Relative to the page, like DSH's own requests, so a sub-path deployment works.
     const PREFIX = 'desktop-view/'
 
     const en = {
@@ -70,7 +56,6 @@ window.__ModuleLoader__.load({
       'notice.released': '你交还了控制',
     }
 
-    // A monitor with a play mark: drawn for this plugin.
     function IconDesktop({ size = 16, className }) {
       return h('svg', { width: size, height: size, viewBox: '0 0 16 16', fill: 'none', className, 'aria-hidden': true, focusable: 'false' },
         h('rect', { x: 1.5, y: 2.5, width: 13, height: 9, rx: 1.5, stroke: 'currentColor', strokeWidth: 1 }),
@@ -112,7 +97,6 @@ window.__ModuleLoader__.load({
 @media (prefers-reduced-motion:reduce){.ddv-tooltip{animation:none}}
 `
 
-    /** The shared session module (status socket + viewer frame), loaded once on first use. */
     let sessionModule
     const loadSession = () => {
       sessionModule ??= import(new URL(`${PREFIX}session.js`, document.baseURI).href)
@@ -130,9 +114,6 @@ window.__ModuleLoader__.load({
       const [status, setStatus] = useState({ phase: 'connecting', mode: 'watch', controller: null, mine: false, ended: null })
       const [note, setNote] = useState(null)
 
-      // The view (status socket, grant, control) lives as long as the tab
-      // does; while the tab is hidden only the viewer frame is unloaded, so
-      // a hidden tab streams and decodes nothing but keeps control.
       const visibleRef = useRef(visible)
       visibleRef.current = visible
       useEffect(() => {
@@ -194,12 +175,6 @@ window.__ModuleLoader__.load({
           note && h('p', { className: 'ddv-note', role: 'status' }, note)))
     }
 
-    /**
-     * The host's tooltip, rebuilt from its behaviour (the shared primitive
-     * is not a module plugins may load): below its anchor, centred, after
-     * 500 ms of mouse hover or at once on keyboard focus, hidden on leave,
-     * blur, click and touch.
-     */
     const TOOLTIP_DELAY_MS = 500
     const TOOLTIP_GAP_PX = 8
     const VIEWPORT_MARGIN_PX = 12
@@ -223,7 +198,6 @@ window.__ModuleLoader__.load({
       }
       useEffect(() => clear, [])
       const bubble = useRef(null)
-      // Keep the bubble inside the viewport once its width is known.
       useEffect(() => {
         const element = bubble.current
         if (at === null || element === null) return
@@ -255,15 +229,9 @@ window.__ModuleLoader__.load({
       return { handlers, tip, hide }
     }
 
-    /** Source kind of the notes the Host half sends the agent (src/notify.js). */
     const NOTICE_SOURCE = 'desktop-view'
     const NOTICE_NODE = 'desktop-view-notice'
 
-    /**
-     * The chat row for a control note: what it is ("Desktop control"), what
-     * happened, and when. It replaces the generic row DSH would show for an
-     * unknown message source.
-     */
     function DesktopNoticeNode({ node, t }) {
       const data = node?.data ?? {}
       const date = new Date(data.time)
@@ -276,11 +244,6 @@ window.__ModuleLoader__.load({
           new Intl.DateTimeFormat(t('time.locale'), { hour: '2-digit', minute: '2-digit' }).format(date)))
     }
 
-    /**
-     * Claims the plugin's own notes in the chat timeline (exclusively, so the
-     * generic input-message definition does not also render them) and turns
-     * them into one `desktop-view-notice` node each.
-     */
     const noticeDefinition = {
       kind: NOTICE_NODE,
       target: 'chat',
@@ -305,7 +268,6 @@ window.__ModuleLoader__.load({
       },
     }
 
-    /** Opens the Desktop tab, or hides it when it is the one showing. */
     function HeaderButton({ t, sidebar }) {
       const label = t('header.toggle')
       const { handlers, tip, hide } = useTooltip(label)
@@ -348,8 +310,6 @@ window.__ModuleLoader__.load({
           id: TAB_ID,
           kind: KIND,
           priority: 'extension',
-          // Hiding the tab (another tab, a collapsed sidebar, another session)
-          // must not end the view: control lasts until Give back, idle or close.
           keepMounted: true,
           title: () => t('title'),
           guide: [{
@@ -368,7 +328,6 @@ window.__ModuleLoader__.load({
           inject: sessionId => ({ t, sessionId }),
         }, DesktopTab))
 
-        // Chat rows for the control notes; absent in hosts without the Conversation layer.
         ctx.inject(['uiConversation'], (sub) => {
           sub.effect(() => sub.uiConversation.events.register(noticeDefinition), 'desktop-view: notice rows')
         })

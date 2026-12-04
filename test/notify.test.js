@@ -30,7 +30,6 @@ test('taking control never wakes; giving it back wakes only a running agent or o
   assert.equal(shouldWake({ kind: 'released', help: true }, 'quiet', idle), false)
 })
 
-/** A Host context double whose session resolves to a fake agent. */
 function host({ agent, live = true } = {}) {
   const resolved = []
   const ctx = {

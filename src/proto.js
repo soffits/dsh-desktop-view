@@ -1,15 +1,6 @@
-/**
- * The few protobuf and gRPC-Web pieces the relay needs to call
- * `cua.env.v1.StreamService` on cua-spacesd. The daemon answers gRPC-Web
- * only in its binary form, and the relay sends three small messages, so a
- * hand-written encoder for varints, strings and nested messages is smaller
- * and easier to audit than a generated client.
- */
-
 const WIRE_VARINT = 0
 const WIRE_LENGTH = 2
 
-/** Encode an unsigned integer (up to 2^53) as a protobuf varint. */
 function varint(value) {
   const bytes = []
   let rest = value
@@ -25,12 +16,6 @@ function tag(field, wire) {
   return varint(field * 8 + wire)
 }
 
-/**
- * Encode one message from a list of fields. Zero numbers, empty strings and
- * undefined values are left out, as proto3 does for defaults.
- * @param {Array<[number, 'varint' | 'string' | 'message', number | string | Buffer | undefined]>} fields
- * @returns {Buffer}
- */
 export function encodeMessage(fields) {
   const parts = []
   for (const [field, kind, value] of fields) {
@@ -45,13 +30,6 @@ export function encodeMessage(fields) {
   return Buffer.concat(parts)
 }
 
-/**
- * Decode one message into a map from field number to its values, in order.
- * Varints become numbers, length-delimited fields stay Buffers (decode them
- * again or read them as text). Fixed-width fields are skipped.
- * @param {Buffer} bytes
- * @returns {Map<number, Array<number | Buffer>>}
- */
 export function decodeMessage(bytes) {
   const fields = new Map()
   let offset = 0
@@ -93,39 +71,27 @@ export function decodeMessage(bytes) {
   return fields
 }
 
-/** First value of a field read as UTF-8 text, or ''. */
 export function text(fields, field) {
   const value = fields.get(field)?.[0]
   return Buffer.isBuffer(value) ? value.toString('utf8') : ''
 }
 
-/** First value of a varint field, or 0. */
 export function number(fields, field) {
   const value = fields.get(field)?.[0]
   return typeof value === 'number' ? value : 0
 }
 
-/** First value of a nested message field, decoded, or an empty map. */
 export function message(fields, field) {
   const value = fields.get(field)?.[0]
   return Buffer.isBuffer(value) ? decodeMessage(value) : new Map()
 }
 
-/** Wrap one message in a gRPC-Web data frame. */
 export function grpcWebFrame(body) {
   const header = Buffer.alloc(5)
   header.writeUInt32BE(body.length, 1)
   return Buffer.concat([header, body])
 }
 
-/**
- * Split a gRPC-Web response body into its message and status. The status
- * comes from the trailer frame, or from the HTTP headers when the server
- * sent a trailers-only response.
- * @param {Buffer} body
- * @param {Headers} headers
- * @returns {{ message: Buffer | undefined, status: number, statusMessage: string }}
- */
 export function parseGrpcWebResponse(body, headers) {
   let message
   let trailers = ''
@@ -148,7 +114,6 @@ export function parseGrpcWebResponse(body, headers) {
   return { message, status: Number(status), statusMessage: percentDecode(statusMessage) }
 }
 
-/** gRPC percent-encodes its status message; keep the raw text when it is malformed. */
 function percentDecode(value) {
   try {
     return decodeURIComponent(value)

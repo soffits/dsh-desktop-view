@@ -12,9 +12,7 @@ class FakeSocket extends EventEmitter {
   send(text) { this.sent.push(JSON.parse(text)) }
   ping() {}
   terminate() { this.drop() }
-  /** The page closed the view on purpose. */
   close(code = 1000) { this.readyState = 3; this.emit('close', code) }
-  /** The connection was cut (a proxy, the network). */
   drop() { this.readyState = 3; this.emit('close', 1006) }
   messages(type) { return this.sent.filter(message => message.type === type) }
 }

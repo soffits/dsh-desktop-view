@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import { apply, Config } from '../index.js'
 import { MEDIA_PATH, PREFIX, STATUS_PATH } from '../src/http.js'
 
-/** A Host context double: only what apply() uses. */
 function host({ admission = { peer: { principal: { kind: 'owner' } } } } = {}) {
   const routes = []
   const upgrades = []
