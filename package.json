@@ -45,7 +45,7 @@
     "check": "for f in index.js client.js src/*.js viewer/*.js test/*.js; do node --check \"$f\" || exit 1; done"
   },
   "dependencies": {
-    "ws": "^8.22.2"
+    "ws": "^8.23.0"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "4.1.0",
