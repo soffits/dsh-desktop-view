@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4
+
+- Security: the `ws` dependency floor is now 8.23.0, which fixes a ping-flood memory exhaustion.
+
 ## 0.2.3
 
 - The browser half registers under the package name `@soffits/dsh-desktop-view`. Since 0.2.1 it still used the old unscoped name, so the Web UI loader rejected it and showed "Failed to load plugins".
