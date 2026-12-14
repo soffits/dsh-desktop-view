@@ -26,8 +26,14 @@ export const SECURITY_HEADERS = Object.freeze({
 
 const SESSION_ID = /^[A-Za-z0-9_.:-]{1,200}$/
 
-export function admitOwner(connection, request) {
-  const admission = connection.admit(request)
+function admit(connection, request, peer) {
+  if (peer !== undefined) return { peer }
+  if (typeof connection.requestRejection === 'function') return connection.admit(request)
+  return { rejection: 401 }
+}
+
+export function admitOwner(connection, request, peer) {
+  const admission = admit(connection, request, peer)
   if ('rejection' in admission) return { ok: false, status: admission.rejection }
   if (admission.peer?.principal?.kind !== 'owner') return { ok: false, status: 403 }
   return { ok: true }
@@ -60,9 +66,9 @@ function bouncePage(params) {
 }
 
 export function createPageHandler({ connection, viewer, read = file => readFile(VIEWER_DIR + file) }) {
-  return async (req, res) => {
+  return async (req, res, peer) => {
     const url = new URL(req.url ?? '/', 'http://relay.invalid')
-    const admitted = admitOwner(connection, req)
+    const admitted = admitOwner(connection, req, peer)
     if (!admitted.ok) {
       if (req.method === 'GET' && isCrossSiteNavigation(req.headers) && !url.searchParams.has(BOUNCED)) {
         res.writeHead(200, { ...SECURITY_HEADERS, 'content-type': 'text/html; charset=utf-8' }).end(bouncePage(url.searchParams))

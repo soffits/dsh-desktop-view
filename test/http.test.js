@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { MEDIA_PATH, PREFIX, SECURITY_HEADERS, STATUS_PATH, admitOwner, createPageHandler, isCrossSiteNavigation, refuseUpgrade, statusQuery } from '../src/http.js'
 
-const connection = admission => ({ admit: () => admission })
+const connection = admission => ({ requestRejection() {}, admit: () => admission })
 const owner = connection({ peer: { principal: { kind: 'owner' } } })
 
 function respond(handler, { url = '/desktop-view/', method = 'GET', headers = {} } = {}) {
@@ -33,6 +33,13 @@ test('only the owner is admitted; other principals and refusals are not', () => 
   assert.deepEqual(admitOwner(member, { headers: {} }), { ok: false, status: 403 })
   const anonymous = connection({ rejection: 401 })
   assert.deepEqual(admitOwner(anonymous, { headers: {} }), { ok: false, status: 401 })
+})
+
+test('on DSH 0.3 the Peer DSH hands over decides, and the connection is not asked', () => {
+  const v03 = { admit() { throw new Error('admit needs connection.authentication') } }
+  assert.deepEqual(admitOwner(v03, { headers: {} }, { principal: { kind: 'owner' } }), { ok: true })
+  assert.deepEqual(admitOwner(v03, { headers: {} }, { principal: { kind: 'api' } }), { ok: false, status: 403 })
+  assert.deepEqual(admitOwner(v03, { headers: {} }), { ok: false, status: 401 })
 })
 
 test('a status socket names an optional session and resume token, ignoring malformed ones', () => {
