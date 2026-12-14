@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Runs on DSH 0.3 as well as 0.2.2. DSH 0.3 checks the sign-in itself and hands each route the signed-in Peer; `connection.admit` no longer works there, so every page request answered 400 and the sockets were refused. The page and both sockets now take the Peer DSH passes and stay owner-only; a link opened from a chat app still reloads once from this origin.
+- Runs on DSH 0.3 as well as 0.2.2. DSH 0.3 checks the sign-in itself and hands each route the signed-in Peer; `connection.admit` no longer works there, so every page request answered 400 and the sockets were refused. The page and both sockets now take the Peer DSH passes and stay owner-only On DSH 0.3 a cross-site navigation is refused by DSH itself before the plugin sees it, so the one-time reload for links opened from another site works on 0.2 only.
 
 ## 0.2.4
 

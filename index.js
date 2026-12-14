@@ -2,7 +2,7 @@ import WebSocket, { WebSocketServer } from 'ws'
 import { Config } from './src/config.js'
 import { createControl, fileWriter } from './src/control.js'
 import { MAX_CLIENT_MESSAGE_BYTES } from './src/filter.js'
-import { MEDIA_PATH, PREFIX, STATUS_PATH, admitOwner, createPageHandler, pageAuth, refuseUpgrade, statusQuery } from './src/http.js'
+import { MEDIA_PATH, PREFIX, STATUS_PATH, admitOwner, createPageHandler, refuseUpgrade, statusQuery } from './src/http.js'
 import { keepAlive } from './src/keepalive.js'
 import { CLOSE, mediaTicketOf, pipeMedia } from './src/media.js'
 import { createNotifier } from './src/notify.js'
@@ -54,7 +54,6 @@ export function apply(ctx, config) {
     const disposePage = ctx.webServer.register({
       kind: 'prefix',
       path: PREFIX,
-      auth: pageAuth,
       handler: createPageHandler({ connection: ctx.connection, viewer }),
     })
 

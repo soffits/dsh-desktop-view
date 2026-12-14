@@ -58,12 +58,6 @@ export function isCrossSiteNavigation(headers) {
 
 const BOUNCED = 'bounced'
 
-function bounces({ method, headers, url }) {
-  return method === 'GET' && isCrossSiteNavigation(headers) && !url.searchParams.has(BOUNCED)
-}
-
-export const pageAuth = request => (bounces(request) ? 'anonymous' : 'required')
-
 function bouncePage(params) {
   const next = new URLSearchParams(params)
   next.set(BOUNCED, '1')
@@ -76,7 +70,7 @@ export function createPageHandler({ connection, viewer, read = file => readFile(
     const url = new URL(req.url ?? '/', 'http://relay.invalid')
     const admitted = admitOwner(connection, req, peer)
     if (!admitted.ok) {
-      if (bounces({ method: req.method, headers: req.headers, url })) {
+      if (req.method === 'GET' && isCrossSiteNavigation(req.headers) && !url.searchParams.has(BOUNCED)) {
         res.writeHead(200, { ...SECURITY_HEADERS, 'content-type': 'text/html; charset=utf-8' }).end(bouncePage(url.searchParams))
         return
       }
