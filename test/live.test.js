@@ -39,7 +39,7 @@ test('watch, take control and give back work end to end against the real daemon'
       register(route) { routes.push(route); return () => {} },
       registerUpgrade(route) { upgrades.set(route.path, route); return () => {} },
     },
-    connection: { admit: () => ({ peer: { principal: { kind: 'owner' } } }) },
+    connection: { requestRejection() {}, admit: () => ({ peer: { principal: { kind: 'owner' } } }) },
     get: () => undefined,
   }
   apply(ctx, Config({ endpoint: ENDPOINT, tokenFile: TOKEN_FILE, stateFile: join(dir, 'control.json'), maxFps: 5 }))

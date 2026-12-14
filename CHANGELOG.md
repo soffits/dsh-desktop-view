@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Runs on DSH 0.3 as well as 0.2.2. DSH 0.3 checks the sign-in itself and hands each route the signed-in Peer; `connection.admit` no longer works there, so every page request answered 400 and the sockets were refused. The page and both sockets now take the Peer DSH passes and stay owner-only; a link opened from a chat app still reloads once from this origin.
+
 ## 0.2.4
 
 - Security: the `ws` dependency floor is now 8.23.0, which fixes a ping-flood memory exhaustion.

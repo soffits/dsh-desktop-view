@@ -14,7 +14,7 @@ function host({ admission = { peer: { principal: { kind: 'owner' } } } } = {}) {
       register(route) { routes.push(route); return () => routes.splice(routes.indexOf(route), 1) },
       registerUpgrade(route) { upgrades.push(route); return () => upgrades.splice(upgrades.indexOf(route), 1) },
     },
-    connection: { admit: () => admission },
+    connection: { requestRejection() {}, admit: () => admission },
     get: () => undefined,
   }
   return { ctx, routes, upgrades, disposers }

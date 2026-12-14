@@ -20,7 +20,8 @@ file records how it is built.
 
 ## Authentication and access
 
-- Every page request and upgrade is admitted with DSH's own `connection.admit`, and only principal kind `owner` proceeds, plus the reverse proxy's OIDC gate in front of it: the plugin adds no second auth scheme to get wrong.
+- Every page request and upgrade is admitted by DSH itself, and only principal kind `owner` proceeds, plus the reverse proxy's OIDC gate in front of it: the plugin adds no second auth scheme to get wrong. On DSH 0.3 that is the Peer DSH hands the handler (routes default to `auth: 'required'`); on 0.2, which has `connection.requestRejection`, it is `connection.admit`, so one release runs on both.
+- The page route's `auth` selector makes only the cross-site bounce `anonymous` on 0.3, so that bounce keeps working; every other request needs a signed-in owner before the plugin sees it.
 - A request refused because it is a cross-site navigation gets a page that reloads itself from this origin once, instead of a 401: DSH's cookie is `SameSite=Strict`, so a link opened from a chat app arrives without it and a reload fixes it.
 - The plugin's own pages are served `no-store`, `nosniff`, no referrer, and a CSP that allows only same-origin scripts, styles, sockets and frames, framed only by this origin; the relayed viewer page keeps the daemon's own CSP with `frame-ancestors 'self'`.
 
