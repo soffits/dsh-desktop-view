@@ -69,8 +69,8 @@ window.__ModuleLoader__.load({
 .ddv-status{display:inline-flex;align-items:center;gap:6px;min-width:0;color:var(--dsw-alias-label-secondary)}
 .ddv-status:before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--dsw-alias-label-caption)}
 .ddv-status[data-tone=live]:before{background:var(--dsw-alias-state-success-primary,#3fb950)}
-.ddv-status[data-tone=control]{color:var(--dsw-alias-state-warning-primary,#d29922)}
-.ddv-status[data-tone=control]:before{background:var(--dsw-alias-state-warning-primary,#d29922)}
+.ddv-status[data-tone=control]{color:var(--dsw-alias-state-warn-primary,#d29922)}
+.ddv-status[data-tone=control]:before{background:var(--dsw-alias-state-warn-primary,#d29922)}
 .ddv-status[data-tone=error]:before{background:var(--dsw-alias-state-error-primary)}
 .ddv-actions{display:inline-flex;gap:6px;flex:none}
 .ddv-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:28px;padding:0 10px;border:none;border-radius:var(--dsw-radius-sm);font:inherit;font-size:12px;line-height:18px;cursor:pointer;color:var(--dsw-alias-label-primary);background:transparent;box-shadow:inset 0 0 0 var(--dsh-hairline-width,.5px) var(--dsh-button-outline-color,var(--dsw-alias-border-l3));text-decoration:none}
@@ -80,7 +80,7 @@ window.__ModuleLoader__.load({
 .ddv-primary{background:var(--dsw-alias-state-business-primary);color:var(--dsw-alias-label-on-color,#fff);box-shadow:none}
 @media (hover:hover){.ddv-primary:hover:not(:disabled){background:var(--dsw-alias-state-business-primary);opacity:.9}}
 .ddv-stage{position:relative;flex:1;min-height:0;display:flex;background:#000}
-.ddv-stage[data-control=true]{box-shadow:inset 0 0 0 2px var(--dsw-alias-state-warning-primary,#d29922);padding:2px}
+.ddv-stage[data-control=true]{box-shadow:inset 0 0 0 2px var(--dsw-alias-state-warn-primary,#d29922);padding:2px}
 .ddv-frame{flex:1;width:100%;height:100%;border:0;display:block;background:#000}
 .ddv-note{position:absolute;left:12px;right:12px;bottom:12px;margin:0;padding:8px 12px;border-radius:10px;background:var(--dsw-specific-sidebar-fill,var(--dsw-alias-bg-layer-1));color:var(--dsw-alias-label-secondary);font-size:12px}
 .ddv-header{box-sizing:border-box;width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;border:none;border-radius:var(--dsw-radius-sm);background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;font-size:12px;line-height:18px}
